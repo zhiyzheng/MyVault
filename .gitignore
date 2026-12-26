@@ -1,0 +1,27 @@
+.DS_Store
+._*
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.mv
+*.mvkey
+*.myvault/
+Local.json
+MyVaultLocal/
+Sessions/
+TemporaryPlaintext/
+.myvault-*
+*.app/
+*.bundle/
+*.zip
+/mv-recover
+/Release/
+/build/*
+!/build/fixtures/
+__pycache__/
+*.pyc
+# Synthetic legacy compatibility test pair only
+!/Tests/Fixtures/sample.docx.mv
+!/Tests/Fixtures/sample.mvkey

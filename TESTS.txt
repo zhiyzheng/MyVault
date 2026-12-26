@@ -1,0 +1,138 @@
+PASS JSON excludes recovery key, backup and independent emergency backup
+PASS created MYV3 for 17 formats
+PASS reject wrong password
+PASS reject wrong extension
+PASS reject other vault same password via vault slot
+PASS reject cancelled extract
+PASS reject tamper 0
+PASS reject tamper 4
+PASS reject tamper 20
+PASS reject tamper 42
+PASS reject tamper 110
+PASS reject tamper 162
+PASS reject tamper 185
+PASS reject tamper 300
+PASS reject tamper 340
+PASS reject tamper 1049057
+PASS reject truncated
+PASS reject upgrade corrupt file
+PASS reject cancel mid update
+PASS reject concurrent change
+PASS reject old password after update
+PASS reject overwrite
+PASS rewrap unchanged payload, new password, old backup, repeat verification
+PASS reject MYV2 without key
+PASS MYV2 migration and edits
+PASS reject MYV1 without key
+PASS reject previous password on updated Office
+PASS authentic MYV1 fixture migration, WPS Standard save, rotation, password recovery
+PASS test backup and local configuration removed
+PASS password only noext 4 edeaaff3f1774ad2888673770c6d64097e391bc362d7d6fb34982ddf0efd18cb
+PASS password only test.bin 3145728 3b6d5a5b9ab400eabbbd184c1e2c7c7be40ab532f2be987ab67ae27445737c3c
+PASS password only test.empty 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS password only test.flac 11400 f63b6a44e98660ad4a9565169480603ba73a3c59c302a66a77270e0af35b80f3
+PASS password only test.heic 5061 36c580b6d177e6c311e77d5645981fef5c511786d1256af77243113be31f33ae
+PASS password only test.jpg 14865 9683a5e507e0011d21101a7cf8394e14c36865b305caedd78982f6e18812fb90
+PASS password only test.m4a 2991 f783b2b9bcd8cb1ede9423a50b9d38c2aae0f4c2c46818ba1d1629e20c485e92
+PASS fresh process wrong password -> no output
+PASS password only test.md 28 52b06a97d9c2c06a0a41141ee7bb8c679422f55eef88df314daff935c2ae65f5
+PASS password only test.mov 8168283 067036871e586640c76dc24390e07dc0725eea130159774d30563989eae0cb5b
+PASS password only test.mp3 80918 4bd16dc7acdfe9a66c7df2add4f6b5eb0a5dc6b0507900b8e3c833c3b55fc34c
+PASS password only test.mp4 8168336 b1c6df06f59bf11e3f68d492e62034656ec5d5c9a30d1f3991c8819172ffc8d4
+PASS password only test.pdf 23197 741c3ab6a7c4e38a4b72855239745e3cd587ac8e5841c4b7e93ca3a909457068
+PASS password only test.png 2256 d7789ad12d4b44ffd98350b91d23a3073495cdafead4c15b17e23c09fc4a95bb
+PASS password only test.txt 12 06e9604201b73b01acdf7c833249e8cc872268cc4e4c375d5d9fd312b3f12fa4
+PASS password only test.wav 882078 f3c5b844c3970868d96acf0a9f742eea1e751763f4c31f42f3500a182c9279d1
+PASS password only v0.docx 36615 5a1a12173c9af07dc8090410b2042a109799ba1151faf57b559f5a84ad2f0d2e
+PASS password only v0.xlsx 4849 ab2ce79de2493d7cb2eb9514368bb5e71b23fefdd6f39952c20a316e28c8ec84
+PASS 17/17 independent CLI restores, byte identical. No backup or config.
+PASS legacy CLI backup mode
+/private/tmp/MyVaultTest.opd7mQ24
+PASS reject bad master
+PASS reject previous master on new backup
+PASS reject duplicate
+PASS reject tamper
+PASS reject wrong WPS password
+PASS docx save 1 locked false
+PASS docx save 2 locked true
+PASS reject unencrypted WPS output
+PASS reject stale recovery
+PASS reject external edit
+PASS docx recovery, conflict and close
+PASS reject duplicate
+PASS reject tamper
+PASS reject wrong WPS password
+PASS xlsx save 1 locked false
+PASS xlsx save 2 locked true
+PASS reject unencrypted WPS output
+PASS reject stale recovery
+PASS reject external edit
+PASS xlsx recovery, conflict and close
+ALL PASS
+PASS strict Agile refuses Standard
+PASS WPS Standard locked sync + duplicate event + end
+/private/tmp/MVBatch.8FxZQjUA
+PASS independent folder hierarchy
+PASS recursive + duplicate + no overwrite + symlink + hidden + key exclusion
+PASS batch decrypt byte for byte
+PASS cancel + portable export + wrong vault
+PASS 256 MiB encrypt and verify 0.43248093128204346
+DONE
+        3.86 real         0.71 user         0.13 sys
+            20348928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1531  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  29  voluntary context switches
+                  91  involuntary context switches
+          6961343945  instructions retired
+          2610517786  cycles elapsed
+            10732864  peak memory footprint
+/private/tmp/MVFormats.qb7zkqx5
+OK mp4 8168336 roundtrip ms 37
+frame 0 640 ms 113
+frame 32 640 ms 7
+frame 5 640 ms 7
+OK mov 8168283 roundtrip ms 36
+frame 0 640 ms 9
+frame 32 640 ms 6
+frame 5 640 ms 7
+OK mp3 80918 roundtrip ms 1
+audio decoded mp3 44629
+OK flac 11400 roundtrip ms 1
+audio decoded flac 44100
+OK wav 882078 roundtrip ms 5
+audio decoded wav 44100
+OK m4a 2991 roundtrip ms 0
+audio decoded m4a 44100
+OK jpg 14865 roundtrip ms 1
+OK png 2256 roundtrip ms 0
+OK heic 5061 roundtrip ms 0
+OK pdf 23197 roundtrip ms 0
+OK txt 12 roundtrip ms 0
+conflict rejected
+OK md 28 roundtrip ms 0
+conflict rejected
+OK bin 3145728 roundtrip ms 15
+corruption rejected
+OK empty 0 roundtrip ms 0
+OK noext 4 roundtrip ms 0
+DONE
+PASS explicit plaintext session + edit + discard + cleanup
+PASS PDFKit highlight + save + reopen
+VERIFIED Typora
+VERIFIED TextEdit
+VERIFIED Preview
+VERIFIED IINA
+VERIFIED QuickTime Player
+PASS GUI lab, fresh configuration, 34-byte recovered output compared with cmp
+PASS installed app 0.6.0, codesign --deep --strict; installed mv-recover password-only output equals GUI sample.
+PASS /Applications/MyVault.app launched, 0.6.0, current vault locked, password-only button present.
