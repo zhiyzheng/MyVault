@@ -84,18 +84,21 @@ struct MainView:View {
                     } else if let u=m.pending {
                         let mv=u.pathExtension.lowercased()=="mv"
                         card(mv ? "doc.badge.gearshape":"doc.badge.plus",u.lastPathComponent,u.deletingLastPathComponent().path){
-                            if mv && m.legacy {
+                            if mv && WorkKey.formats.contains(u.original.suffixName) {
                                 Action("用 WPS 打开","arrow.up.forward.app",true){m.open()}
-                                Action("导出","square.and.arrow.up"){m.output()}
+                                if u.original.suffixName=="csv" {Action("文本编辑","text.alignleft"){m.openPrivate()}}
+                                Action("导出","square.and.arrow.up"){if m.legacy {m.output()} else {m.exportGeneral()}}
                                 Action("恢复副本","clock.arrow.circlepath"){m.output(true)}
                             } else if mv {
                                 let ext=u.original.suffixName
                                 if Kind.show(ext){
                                     Action(Kind.text.contains(ext) ? "安全编辑" : Kind.media.contains(ext) ? "安全播放":"安全查看","lock.shield",true){m.openPrivate()}
                                 }
-                                Action("导出","square.and.arrow.up",!Kind.show(ext)){m.exportGeneral()}
+                                Action("导出","square.and.arrow.up",!Kind.show(ext) && !Handler.oldOffice.contains(ext)){m.exportGeneral()}
                                 let apps=Handler.handlers(ext)
-                                if !apps.isEmpty {
+                                if Handler.oldOffice.contains(ext),let wps=apps.first {
+                                    Action("用 WPS 打开（临时明文）","exclamationmark.shield"){m.externalOpen(wps)}
+                                } else if !apps.isEmpty {
                                     Menu("临时放行…"){ForEach(apps,id:\.label){app in Button(app.label){m.externalOpen(app)}}}.fixedSize()
                                 }
                             } else {
@@ -131,7 +134,7 @@ struct MainView:View {
                 if m.busy { ProgressView().controlSize(.small) } else {Image(systemName:m.failure ? "exclamationmark.triangle.fill":"checkmark.circle").foregroundStyle(m.failure ? Color.orange:teal)}
                 Text(m.busy ? (m.progress.isEmpty ? "正在校验并同步…":m.progress) : m.message).font(.callout).lineLimit(3).textSelection(.enabled)
                 Spacer()
-                Text("0.6.0  ·  本机版").font(.caption).foregroundStyle(.secondary)
+                Text("0.7.0  ·  本机版").font(.caption).foregroundStyle(.secondary)
             }
         }.padding(26).frame(minWidth:710,idealWidth:740,minHeight:600,idealHeight:620)
         .background(Color(nsColor:.windowBackgroundColor))
@@ -184,7 +187,7 @@ struct MainView:View {
             }
             Text("修改主密码后，请选中全部相关 .mv 更新恢复密码。未更新的新版文件仍用原密码恢复。旧版文件需先升级。").foregroundStyle(.secondary)
             Divider()
-            Text("锁屏、休眠或 5 分钟未在 MyVault 中操作时锁定。已打开的文档仍可保存。WPS 文件请在关闭后点击「结束编辑」。临时放行会产生明文，必须单独结束。\n\n请妥善保存密钥备份。辅助填密需要 macOS 辅助功能权限。文件名、剪贴板及 WPS 产生的其他副本不在保护范围内。").foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+            Text("锁屏、休眠或 5 分钟未在 MyVault 中操作时锁定。已打开的文档仍可保存。加密工作副本请在 WPS 关闭后点击「结束编辑」。临时放行会产生明文，必须单独结束。\n\n请妥善保存密钥备份。辅助填密需要 macOS 辅助功能权限。文件名、剪贴板及 WPS 产生的其他副本不在保护范围内。").foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
         }.toggleStyle(.switch).disabled(!m.free)
     }
 }

@@ -178,7 +178,9 @@ final class Model: ObservableObject {
             guard let u=pending,let root,let l=local else{return}
             try require(free,"请先结束当前编辑。")
             let e=epoch
-            guard confirm("授权 WPS 编辑这份文档？",u.lastPathComponent+"\nWPS 保存后可能改用 Office Standard 加密，缺少正文认证。允许本次会话在核验密码、文档结构与 ZIP 校验码后自动回写，包括锁定期间。仅在可信环境中继续。","允许本次回写") else{return}
+            let ext=u.original.suffixName
+            let warning=ext=="csv" ? "\nCSV 将作为加密 XLSX 打开。仅回写现有单元格的文本，格式不保留。公式、清空数据、增删行列等请改用内置编辑。无法回写时可恢复为 XLSX。" : ext=="xlsm" ? "\n仅打开可信文件，不要启用宏。VBA 项目变化时将停止自动回写。" : ""
+            guard confirm("授权 WPS 编辑这份文档？",u.lastPathComponent+warning+"\nWPS 保存后可能改用 Office Standard 加密，缺少正文认证。允许本次会话在核验密码、文档结构与 ZIP 校验码后自动回写，包括锁定期间。仅在可信环境中继续。","允许本次回写") else{return}
             try require(e==epoch && !screenLocked,"授权已取消。")
             try WPS.verify();try directory(support);try directory(workDir)
             let s=try Session.prepare(target:u,folder:workDir,vault:l.vault,root:root)
@@ -227,17 +229,18 @@ final class Model: ObservableObject {
         run {
             guard let u=pending,let root,let l=local else{return}
             let e=epoch
-            let data=try read(u), k=try FileKey(root,l.vault,data)
-            let raw=try k.unpack(data)
             let name=u.deletingPathExtension().deletingPathExtension().lastPathComponent
             if recover {
                 try require(free,"请先停止当前同步。")
                 guard confirm("恢复未同步副本？","请确认此工作文档已经在 WPS 中关闭。Standard 格式缺少正文认证。仅恢复可信副本，将另存为新密文。","恢复") else{return}
-                let dest=try destination(name+"-恢复."+k.ext+".mv",title:"恢复到新密文")
+                let ext=u.original.suffixName
+                let dest=try destination(name+"-恢复."+(ext=="csv" ? "xlsx":ext)+".mv",title:"恢复到新密文")
                 try require(epoch==e,"已锁定。")
                 try Session.recover(target:u,folder:workDir,vault:l.vault,root:root,out:dest)
                 pending=dest;refreshHint();note("已恢复到新的密文。");return
             }
+            let data=try read(u), k=try FileKey(root,l.vault,data)
+            let raw=try k.unpack(data)
             let mode=NSAlert()
             mode.messageText="独立导出"
             mode.informativeText="导出的文件可以在没有 MyVault 的设备打开。请勿将主密码交给他人。"
@@ -300,6 +303,6 @@ final class Model: ObservableObject {
     }
     func detach(){
         guard !busy,let s=active,confirm("保留工作副本并停止同步？","请先关闭 WPS 中的文档。再选择原 .mv 使用「恢复副本」。","保留并停止") else{return}
-        active=nil;pid=nil;pending=s.target;note("已保留工作副本，请恢复到新文件。")
+        active=nil;pid=nil;pending=s.target;refreshHint();note("已保留工作副本，请恢复到新文件。")
     }
 }

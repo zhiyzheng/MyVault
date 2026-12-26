@@ -16,7 +16,7 @@ func check() throws {
     do { _=try Office.convert(w,"open","docx",s.key.password); fatalError("should reject") } catch { print("PASS strict Agile refuses Standard") }
     try require(try s.sync(),"sync failed")
     try require(try !s.sync(),"wrote twice")
-    let raw=try s.key.unpack(read(file))
+    let raw=try s.key.content(file)
     try require(try raw == Office.convert(w,"wps","docx",s.key.password),"WPS bytes")
     try s.finish()
     print("PASS WPS Standard locked sync + duplicate event + end")

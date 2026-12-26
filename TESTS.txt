@@ -1,3 +1,37 @@
+PASS CSV UTF-8, BOM, UTF-16, GB18030 x comma, semicolon, TAB. Quotes, embedded CRLF, formula-as-text, empty cells, no final newline.
+PASS rejects unsupported formulas, deletions, sheet rename, cell relocation, malformed CSV.
+PASS unsupported CSV formula blocked; XLSX rescue preserved all workbook bytes
+PASS csv encrypted session, edit, save, duplicate, recovery
+PASS pptx encrypted session, edit, save, duplicate, recovery
+PASS xlsm encrypted session, edit, save, duplicate, recovery
+PASS changed VBA entry rejected (inert test bytes)
+PASS doc temporary session, invalid format rejected, valid rewrap, cleanup, password-only recovery
+PASS xls temporary session, invalid format rejected, valid rewrap, cleanup, password-only recovery
+PASS ppt temporary session, invalid format rejected, valid rewrap, cleanup, password-only recovery
+<synthetic test directory>
+PASS reject bad master
+PASS reject previous master on new backup
+PASS reject duplicate
+PASS reject tamper
+PASS reject wrong WPS password
+PASS docx save 1 locked false
+PASS docx save 2 locked true
+PASS reject unencrypted WPS output
+PASS reject stale recovery
+PASS reject external edit
+PASS docx recovery, conflict and close
+PASS reject duplicate
+PASS reject tamper
+PASS reject wrong WPS password
+PASS xlsx save 1 locked false
+PASS xlsx save 2 locked true
+PASS reject unencrypted WPS output
+PASS reject stale recovery
+PASS reject external edit
+PASS xlsx recovery, conflict and close
+ALL PASS
+PASS strict Agile refuses Standard
+PASS WPS Standard locked sync + duplicate event + end
 PASS JSON excludes recovery key, backup and independent emergency backup
 PASS created MYV3 for 17 formats
 PASS reject wrong password
@@ -47,43 +81,19 @@ PASS password only v0.docx 36615 5a1a12173c9af07dc8090410b2042a109799ba1151faf57
 PASS password only v0.xlsx 4849 ab2ce79de2493d7cb2eb9514368bb5e71b23fefdd6f39952c20a316e28c8ec84
 PASS 17/17 independent CLI restores, byte identical. No backup or config.
 PASS legacy CLI backup mode
-/private/tmp/MyVaultTest.opd7mQ24
-PASS reject bad master
-PASS reject previous master on new backup
-PASS reject duplicate
-PASS reject tamper
-PASS reject wrong WPS password
-PASS docx save 1 locked false
-PASS docx save 2 locked true
-PASS reject unencrypted WPS output
-PASS reject stale recovery
-PASS reject external edit
-PASS docx recovery, conflict and close
-PASS reject duplicate
-PASS reject tamper
-PASS reject wrong WPS password
-PASS xlsx save 1 locked false
-PASS xlsx save 2 locked true
-PASS reject unencrypted WPS output
-PASS reject stale recovery
-PASS reject external edit
-PASS xlsx recovery, conflict and close
-ALL PASS
-PASS strict Agile refuses Standard
-PASS WPS Standard locked sync + duplicate event + end
-/private/tmp/MVBatch.8FxZQjUA
+<synthetic test directory>
 PASS independent folder hierarchy
 PASS recursive + duplicate + no overwrite + symlink + hidden + key exclusion
 PASS batch decrypt byte for byte
 PASS cancel + portable export + wrong vault
-PASS 256 MiB encrypt and verify 0.43248093128204346
+PASS 256 MiB encrypt and verify 0.44143104553222656
 DONE
-        3.86 real         0.71 user         0.13 sys
-            20348928  maximum resident set size
+        1.74 real         0.71 user         0.13 sys
+            27246592  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1531  page reclaims
+                2144  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
@@ -91,37 +101,37 @@ DONE
                    0  messages sent
                    0  messages received
                    0  signals received
-                  29  voluntary context switches
-                  91  involuntary context switches
-          6961343945  instructions retired
-          2610517786  cycles elapsed
-            10732864  peak memory footprint
-/private/tmp/MVFormats.qb7zkqx5
+                  26  voluntary context switches
+                 227  involuntary context switches
+          6968175766  instructions retired
+          2626795337  cycles elapsed
+            17696128  peak memory footprint
+<synthetic test directory>
 OK mp4 8168336 roundtrip ms 37
-frame 0 640 ms 113
-frame 32 640 ms 7
-frame 5 640 ms 7
+frame 0 640 ms 122
+frame 32 640 ms 9
+frame 5 640 ms 8
 OK mov 8168283 roundtrip ms 36
 frame 0 640 ms 9
 frame 32 640 ms 6
-frame 5 640 ms 7
+frame 5 640 ms 11
 OK mp3 80918 roundtrip ms 1
 audio decoded mp3 44629
 OK flac 11400 roundtrip ms 1
 audio decoded flac 44100
 OK wav 882078 roundtrip ms 5
 audio decoded wav 44100
-OK m4a 2991 roundtrip ms 0
+OK m4a 2991 roundtrip ms 1
 audio decoded m4a 44100
 OK jpg 14865 roundtrip ms 1
-OK png 2256 roundtrip ms 0
+OK png 2256 roundtrip ms 1
 OK heic 5061 roundtrip ms 0
 OK pdf 23197 roundtrip ms 0
 OK txt 12 roundtrip ms 0
 conflict rejected
 OK md 28 roundtrip ms 0
 conflict rejected
-OK bin 3145728 roundtrip ms 15
+OK bin 3145728 roundtrip ms 14
 corruption rejected
 OK empty 0 roundtrip ms 0
 OK noext 4 roundtrip ms 0
@@ -133,6 +143,4 @@ VERIFIED TextEdit
 VERIFIED Preview
 VERIFIED IINA
 VERIFIED QuickTime Player
-PASS GUI lab, fresh configuration, 34-byte recovered output compared with cmp
-PASS installed app 0.6.0, codesign --deep --strict; installed mv-recover password-only output equals GUI sample.
-PASS /Applications/MyVault.app launched, 0.6.0, current vault locked, password-only button present.
+PASS isolated UI + WPS 12.1.26046 CSV to XLSX, two saves (second locked), Sessions cleared. Password-only CSV recovery matches expected bytes.

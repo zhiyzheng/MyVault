@@ -112,7 +112,8 @@ extension Model {
     func externalOpen(_ app:Handler){
         run {
             guard free,let u=pending,let v=local?.vault,root != nil else{return}
-            guard confirm("允许 "+app.label+" 读取临时明文？","仅在本次打开时生成明文。AI、同账户进程、缓存与备份可能读取它，锁定仓库也不会清除它。关闭外部应用中的文件后，必须回到这里结束放行。","临时放行"),let root else{return}
+            let warning=Handler.oldOffice.contains(u.original.suffixName) ? u.lastPathComponent+"\n旧版 Office 格式将使用磁盘明文。仅打开可信文件，不要启用宏。请保存并关闭后手动回写。\n" : ""
+            guard confirm("允许 "+app.label+" 读取临时明文？",warning+"仅在本次打开时生成明文。AI、同账户进程、缓存与备份可能读取它，锁定仓库也不会清除它。关闭外部应用中的文件后，必须回到这里结束放行。","临时放行"),let root else{return}
             try app.verify()
             let r=try StreamReader(u,v,root)
             let j=beginJob("正在创建已授权的临时明文…")
@@ -125,7 +126,13 @@ extension Model {
                         if self.root==nil || (try? j.check())==nil {try session.finish(save:false);return}
                         self.external=session;self.pending=nil;self.note("当前存在临时明文。请在编辑完成后结束放行。")
                         NSWorkspace.shared.open([session.temp],withApplicationAt:app.url,configuration:.init()){_,error in
-                            if let error {mainLater {self.problem(error)}}
+                            if let error {mainLater {
+                                guard self.external?.temp==session.temp else{return}
+                                if (try? Revision.at(session.temp))==session.initial,
+                                   (try? session.finish(save:false)) != nil {self.external=nil}
+                                self.leftovers=External.remains()
+                                self.problem(error)
+                            }}
                         }
                     } catch {self.problem(error);self.leftovers=External.remains()}
                 }

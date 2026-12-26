@@ -180,7 +180,8 @@ enum Office {
         } catch { try? input.fileHandleForWriting.close(); p.terminate(); throw error }
         let result = output.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
-        try require(p.terminationStatus == 0 && !result.isEmpty,"Office 文件校验失败。请检查格式、密码、大小及 Python 3.9 运行环境。")
+        let failure = ext=="csv" ? "CSV 转换未通过。请用内置编辑器，或关闭 WPS 后通过「恢复副本」另存为加密 XLSX。原密文未被覆盖。" : "Office 校验失败，请检查格式、密码、宏、大小和 Python 3.9 环境。"
+        try require(p.terminationStatus == 0 && !result.isEmpty,failure)
         return result
     }
 }
