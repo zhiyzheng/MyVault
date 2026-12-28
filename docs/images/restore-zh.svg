@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" font-family="Arial, PingFang SC, sans-serif"><rect width="960" height="224" rx="18" fill="#0c2032"/>
+<text x="24" y="62" fill="#65e2c3" font-size="18" font-weight="600">A</text>
+<text x="54" y="62" fill="#65e2c3" font-size="20" font-weight="600">取回文件</text>
+<path d="M244 55h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<path d="M615 55h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<text x="292" y="50" fill="#f6fbff" font-size="20" font-weight="600">MYV3 密文 + 恢复密码</text>
+<text x="292" y="79" fill="#c4dbe7" font-size="17" font-weight="400">使用该文件上次设置的密码</text>
+<text x="669" y="50" fill="#f6fbff" font-size="20" font-weight="600">另存明文</text>
+<text x="669" y="79" fill="#c4dbe7" font-size="17" font-weight="400">无需原机配置</text>
+<path d="M24 110H936" stroke="#345265"/>
+<text x="24" y="170" fill="#99cfff" font-size="18" font-weight="600">B</text>
+<text x="54" y="170" fill="#99cfff" font-size="20" font-weight="600">恢复仓库</text>
+<path d="M244 163h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<path d="M615 163h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<text x="292" y="158" fill="#f6fbff" font-size="20" font-weight="600">密钥备份 + 备份密码</text>
+<text x="292" y="187" fill="#c4dbe7" font-size="17" font-weight="400">先备份现有仓库配置</text>
+<text x="669" y="158" fill="#f6fbff" font-size="20" font-weight="600">恢复仓库密钥</text>
+<text x="669" y="187" fill="#c4dbe7" font-size="17" font-weight="400">文档需另外备份</text>
+</svg>

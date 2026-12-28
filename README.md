@@ -1,273 +1,197 @@
 # MyVault
 
-在 Mac 上先加密文件，再把密文交给 GitHub、网盘或移动硬盘保管。日常可以从访达打开受保护的文档、图片和影音，换电脑后也能离线恢复。
+**English** · [简体中文](README.zh-CN.md)　｜　[Download for Mac](https://github.com/zhiyzheng/MyVault/releases/latest) · [Release notes (中文)](CHANGELOG.md)
 
-**当前版本 0.7.0** · Apple Silicon · macOS 26 · [下载应用和恢复工具](https://github.com/zhiyzheng/MyVault/releases/tag/v0.7.0) · [更新记录](CHANGELOG.md) · [运行原理](运行原理.md) · [验收报告](验收报告.md)
+**Encrypt individual files on your Mac before syncing a folder or sharing it with an AI assistant.** This guide covers MyVault 0.7.0 on Apple silicon running macOS 26 or later. Chinese labels below match the app.
 
-> **0.7.0 新增**　CSV 可以直接选「用 WPS 打开」，以加密 XLSX 工作副本编辑。旧版 DOC、XLS 和 PPT 每次都要确认临时明文风险。[办公文件怎么选](#wps)
-
-> **原 Mac 不在了，只剩密码和一个 `报告.docx.mv`，怎么办？**<br>
-> 如果它是 0.6.0 起新加密或已升级的文件，在兼容的 Mac 上打开 MyVault，点 **「仅凭密码恢复文件…」**，选中密文，输入这份文件对应的密码，另存到安全位置。无需创建仓库、原设备、Touch ID 或 `.mvkey`。[完整恢复步骤](#recover) · [不安装应用直接恢复](#cli)
->
-> **旧版用户请先保留密钥备份。** 0.5.1 及更早的密文仍需要原仓库或对应备份。安装新版不会自动升级文件。[如何升级](#upgrade)
-
-[为什么做这个工具](#why) · [第一次使用](#start) · [访达与批量处理](#finder) · [查看与编辑](#open) · [WPS](#wps) · [共享与导出](#share) · [密码与备份](#backup) · [安全边界](#privacy) · [常见问题](#faq) · [构建与测试](#build)
+[Get started](#start) · [Finder and folders](#finder) · [Open files](#open) · [WPS Office](#wps) · [Share](#share) · [Recovery](#recover) · [Change passwords](#upgrade) · [Privacy](#privacy) · [FAQ](#faq) · [Build](#build)
 
 <a id="why"></a>
-## 为什么做 MyVault
+## Why I built MyVault
 
-写笔记时，我有时想把整个目录备份到 GitHub，但其中可能有私人日记、合同和财务记录。我也会让 AI 整理资料、阅读笔记或协助写作。即使只想让它处理一篇文章，授予的目录访问权限也可能覆盖旁边的私人文件。
+I back up notes to GitHub and use AI to organize drafts. A folder of project notes can also contain a private journal or a financial spreadsheet. I wanted to choose which files those tools could read without moving my entire workspace.
 
-MyVault 的做法是把需要保密的内容单独加密。比如把 `日记.md` 变成 `日记.md.mv`，让 AI 处理公开的笔记，把私密文件的密文放进同步目录。以后可以用原仓库日常编辑，也可以拿着密文和密码在另一台兼容的 Mac 上恢复。
+![Keep Journal.md local, encrypt it as Journal.md.mv and send only the encrypted copy to your sync folder](docs/images/protect-en.svg)
 
-**这里的「仓库」是一组共享密钥的文件。** 它们可以散落在不同目录或磁盘。GitHub 仓库只负责存放你主动上传的内容。MyVault 本身不自动上传、同步或监控文件夹，也不会替你修改 AI 应用的权限。
+MyVault adds `.mv` to the filename. You decide where the encrypted copy goes. You can open it directly in MyVault and save edits back to the encrypted file. MyVault does not monitor folders, upload files or change another app’s permissions.
 
-| 你想做什么 | 推荐入口 | 磁盘上会留下什么 |
-|---|---|---|
-| 备份一批私人资料 | 批量加密 → 另存到新文件夹 | 原件留在原处，另有一份密文目录 |
-| 阅读日记、看照片或播放视频 | 安全编辑、查看或播放 | MyVault 直接处理密文，不主动导出整份明文 |
-| 编辑 CSV 或兼容的 DOCX / XLSX / PPTX | 用 WPS 打开 | 独立加密的工作副本，WPS 也可能自行缓存 |
-| 用外部应用编辑 | 临时放行 | 授权期间存在可被读取的明文副本 |
-| 换机、取回文件 | 仅凭密码恢复文件 | 在指定位置生成明文，保留密文 |
-| 延续原仓库 | 从备份恢复 | 恢复本机仓库配置，文档要从自己的备份取回 |
+> **Originals stay on disk by default.** For a backup, use batch encryption to a new folder. Inspect the output and sync only the encrypted copies.
+>
+> **Moving to another Mac?** A [MYV3 file and its recovery password](#recover) are enough to recover the document. Older MYV1 and MYV2 files also require access to the original vault or its matching key backup.
+
+A **vault** is a set of files that share a vault key. They can live on different drives. A `.mvkey` backup holds keys only. Back up your documents separately.
 
 <a id="start"></a>
-## 第一次使用
+## Start with a file you can afford to lose
 
-### 安装
-
-1. 登录有权访问此私有仓库的 GitHub 账号，在 [Releases](https://github.com/zhiyzheng/MyVault/releases) 下载 `MyVault-0.7.0-macOS.zip`。GitHub 自动生成的 Source code 压缩包供开发者编译。
-2. 解压后把 `MyVault.app` 拖入「应用程序」。升级时先保存文档、结束 WPS 编辑或临时放行，再退出旧版。启动后核对窗口底部的版本号。
-3. 建议另存一份安装包、校验清单和独立工具 `mv-recover` 到离线介质。这样即使将来无法登录 GitHub，也有工具可用。
-
-当前构建使用本机临时签名，未经过 Apple 公证或独立安全审计。下载后可在压缩包和 `SHA256SUMS.txt` 所在目录运行 `shasum -a 256 -c SHA256SUMS.txt`，核对下载是否完整。若系统阻止启动，请先核实来源，参阅 [Apple 的应用安全说明](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)。不必关闭系统安全保护。
-
-### 用一份无关紧要的文件练习
-
-1. **创建仓库。** 没有默认密码。主密码至少 12 个字符、最多 128 个 UTF-8 字节。建议使用独有的长密码或随机口令。已有仓库直接解锁，已有备份可点「从备份恢复」。
-2. **保存密钥备份。** 选择新文件名保存 `.mvkey`。应用会读回验证，通过后才完成建仓。把备份与密码分开保管。
-3. **加密。** 从安装包的「试用文件」复制一份样本到未同步的本地目录，拖入应用，点击「加密到原目录」。例如 `右键测试.md` 旁边会多出 `右键测试.md.mv`。
-4. **验证。** 打开 `.mv`，确认能看到内容，然后关闭文档。按 ⌘L 锁定仓库，从主页点「仅凭密码恢复文件…」，将样本恢复到另一个目录，与原件比较。
-5. **再处理正式文件。** 先留独立备份，确认能恢复后，才决定如何处理原件。
-
-> **加密默认保留明文。** 在原目录生成密文后，如果把整个目录同步，原件也可能一起上传。单文件可在设置中开启「加密校验后询问是否将明文移入废纸篓」。批处理始终保留原件。废纸篓中的文件仍然存在。
+1. Download `MyVault-0.7.0-macOS.zip` and `SHA256SUMS.txt` from [Releases](https://github.com/zhiyzheng/MyVault/releases). Run `shasum -a 256 -c SHA256SUMS.txt` in the download folder to check integrity. The build is ad hoc signed and has not been notarized by Apple or independently audited. If macOS blocks it, verify the source and review [Apple’s guidance](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
+2. Extract the ZIP and move `MyVault.app` to Applications. When updating, save and end all editing sessions, quit MyVault and **replace** `/Applications/MyVault.app`. Keep the ZIP and `mv-recover` offline. Remove extra extracted app copies to avoid duplicate search results.
+3. Create a vault with a unique passphrase of at least 12 characters and at most 128 UTF-8 bytes. There is no default password. Save the `.mvkey` backup and let MyVault read it back to verify it. Store it separately from the password.
+4. Copy a sample from `试用文件` to a local, unsynced folder. Drag it into MyVault and choose **加密到原目录**. Open the new `.mv` and check the content.
+5. Close the file, press ⌘L and choose **仅凭密码恢复文件…**. Restore to a separate folder and compare the result with the original before relying on MyVault for important files.
 
 <a id="finder"></a>
-## 从访达加密和批量处理
+## Work with files and folders in Finder
 
-**单个文件。** 在访达选中文件，右键 →「服务」→「用 MyVault 加密」。核对应用中显示的文件名和路径，再确认加密。也可以直接拖入 MyVault，或点「选择文件或文件夹」。
+| Goal | Action | What happens |
+|---|---|---|
+| Encrypt one file | Right-click → Services → 用 MyVault 加密, check the path and confirm | A sibling `.mv` appears. Settings can prompt you to move the original to Trash after verification. |
+| Back up a folder tree | Select folders and individual files together → 批量加密 → 另存到新文件夹 | Relative paths are preserved. All originals stay in place. |
+| Encrypt files in place | Choose 在原位置生成 | Both originals and encrypted copies remain in the same tree. |
+| Restore a batch | Select files or folders in MyVault → 批量解密 | Check the output location for plaintext. The Finder service only encrypts. |
 
-**一个或多个目录。** 访达允许混选文件和文件夹。选择「批量加密」后，可以「另存到新文件夹」保留目录层级，或「在原位置生成」。批量解密请从应用内选择密文或文件夹，点「批量解密」。访达右键服务只提供加密。
+For example, keep `Work/Journal.md` outside the synced tree, put `Sync/Journal.md.mv` in it, and keep `Vault.mvkey` on a separate offline drive.
 
-**适合 GitHub 备份的目录安排**
+Batch operations descend into subfolders, deduplicate inputs and skip hidden items, packages, symbolic links and key backups. Encryption skips existing `.mv` files. Empty directories and full filesystem metadata are not preserved. Occupied destinations are skipped. Stopping or locking leaves completed files intact. Check **查看未完成项目** for the rest.
 
-```text
-本机工作区/                  只保留在可信位置
-  笔记/个人记录.md
-  账单/年度收支.xlsx
-
-同步区/MyVault-密文-…/       仅同步检查过的密文
-  笔记/个人记录.md.mv
-  账单/年度收支.xlsx.mv
-
-离线备份/                   与同步区和密码分开保管
-  仓库备份.mvkey
-  MyVault-0.7.0-macOS.zip
-```
-
-- 目录处理包含子目录，跳过隐藏项目、应用包、符号链接和密钥备份。加密时还会跳过已有的 `.mv`。不会复制空目录和完整文件系统元数据。
-- 重复选中的文件会去重。同名目标不会被覆盖。停止或锁定会中止后续工作，已成功处理的文件保留。核对数量，检查「查看未完成项目」。
-- 新增或修改明文后，旧密文不会自动更新。需要重新加密至新位置，或直接打开密文编辑。同步前先核对版本，避免两台设备同时改写同一份文件。
-- 如果明文已进入 Git 历史，后续提交密文不会清除旧版本。请参阅 [GitHub 的敏感数据处理指南](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)。
+Editing the original does not update its encrypted copy. Encrypt again to a fresh location or edit the `.mv` directly. Avoid concurrent writes from multiple Macs. If plaintext has already been committed, adding ciphertext later leaves the old revisions in [Git history](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
 <a id="open"></a>
-## 查看、编辑与锁定
+## Open, edit and lock
 
-双击 `.mv`，或在访达选「打开方式 → MyVault」。解锁仓库后，为当前文件选择操作。一次只打开一份文档，关闭当前窗口或结束编辑后再换文件。
+Double-click a `.mv` or choose **Open With → MyVault**. Unlock the vault and choose an action for that file. Finish the current document before opening another.
 
-| 文件类型 | 如何打开 | 需要留意 |
+| Format | Action | Limits |
 |---|---|---|
-| MD、TXT、JSON、代码等 | 「安全编辑」，⌘S 或「保存密文」 | 上限 12 MiB，支持 UTF-8 和带 BOM 的 UTF-16。Markdown 基础预览限小于 1 MiB 的文本 |
-| PDF | 「安全查看」，可缩放、选择、高亮和保存 | 上限 160 MiB。受限文件可能只读。修改可能影响签名，签署文件建议只读 |
-| JPG、PNG、HEIC、GIF 等 | 「安全查看」 | 上限 128 MiB，预览最长边 8192 像素，动图只显示首帧 |
-| MP4、MOV、MP3、M4A、FLAC、WAV 等 | 「安全播放」，按需解密，可拖动进度 | 支持情况取决于系统解码能力 |
-| CSV | 「用 WPS 打开」或「文本编辑」 | WPS 按文本处理已有单元格，修改结构请用文本编辑 |
-| DOCX、XLSX、PPTX、XLSM | 兼容文件使用「用 WPS 打开」 | WPS 工作副本带独立密码。XLSM 仅限可信文件 |
-| DOC、XLS、PPT | 「用 WPS 打开（临时明文）」 | 手动确认风险，关闭文档后回写并结束 |
-| 其他普通文件、空文件、无扩展名文件 | 可加密和恢复 | 没有内置查看器时先导出，再用对应应用打开 |
+| Markdown, TXT, JSON, source code | 安全编辑, then ⌘S | 12 MiB, UTF-8 or UTF-16 with BOM. Basic Markdown preview below 1 MiB. |
+| PDF | 安全查看, zoom, highlight and save | 160 MiB. Restrictions may apply. Editing may invalidate signatures. |
+| JPEG, PNG, HEIC, GIF | 安全查看 | 128 MiB, preview up to 8192 pixels on the long side. First frame only. |
+| MP4, MOV, MP3, M4A, FLAC, WAV | 安全播放, seek on demand | Depends on system codecs. |
+| Office and CSV | [WPS Office](#wps) or 文本编辑 for CSV | The format determines whether a plaintext copy is needed. |
+| Other files, including empty files | Encrypt, recover or export | No built-in viewer required for recovery. |
 
-**锁定仓库**可点主窗口按钮或按 ⌘L。锁屏、休眠或主窗口约 5 分钟无操作也会触发锁定。锁定停止新的仓库授权，已经打开的文件仍可以编辑和保存。它不会隐藏原有窗口，也不会清除已放行的明文。离开电脑前如需完全结束当前访问，请先保存、关闭文档并结束放行。
+**⌘L locks the vault.** Screen lock, sleep or about five minutes of inactivity in the main window also trigger locking. New access stops. Open documents can still be edited and saved. Existing windows and temporary plaintext remain available. Close documents and end external sessions before stepping away.
 
-**Touch ID** 可在解锁后的齿轮设置中启用。它方便在这台 Mac 上解锁，不能带到另一台设备。若旧版 Touch ID 要求补充验证，请用主密码解锁后关闭再重新启用。
+Enable Touch ID in settings after unlocking. It works on that Mac only. If an older setup needs verification, unlock with the master password and re-enable Touch ID.
 
 <a id="wps"></a>
-## 用 WPS 编辑办公文件
+## Edit in WPS Office
 
-### 加密工作副本
+![Modern formats use an encrypted working copy with automatic write-back. Legacy formats require a temporary plaintext copy and manual write-back](docs/images/wps-en.svg)
 
-0.7.0 沿用原来的密文格式。以前按通用文件加密的 CSV、PPTX 等也能通过新入口尝试打开，不需要为使用 WPS 重新加密。旧版密文是否可用密码单独恢复仍取决于是否升级过。
+WPS may create caches or recovery files of its own. Only proceed on a trusted Mac. This integration expects `/Applications/wpsoffice.app` and a compatible Python 3.9 at `/usr/bin/python3`.
 
+### DOCX, XLSX, PPTX, XLSM and CSV
 
+1. Select the encrypted file and choose **用 WPS 打开**. Approve the working copy for this document.
+2. When WPS prompts for a password, confirm that the only password dialog belongs to this document. Within 60 seconds choose **辅助填密** in MyVault. This requires Accessibility access. Alternatively, choose **查看文件密码**, authenticate in MyVault and enter the document password manually. **Never type your vault password into WPS.**
+3. Press ⌘S in WPS. MyVault checks for changes about every two seconds. Wait for successful write-back or choose **同步**.
+4. Save and close the document in WPS. Choose **结束编辑** in MyVault for the final check and cleanup.
 
-1. 在 MyVault 选择 `.csv.mv`、`.xlsx.mv`、`.docx.mv`、`.pptx.mv` 或 `.xlsm.mv`，点「用 WPS 打开」。阅读兼容回写提示，再授权本次编辑。
-2. WPS 弹出文档密码框后，在 60 秒内回 MyVault 点「辅助填密」。只在确认唯一密码框确实属于本文件时继续。此功能需要 macOS 辅助功能权限，也可选「查看文件密码」，在 MyVault 内验证主密码，手动输入单文件密码。**不要把仓库主密码输入 WPS。**
-3. 在 WPS 里按 ⌘S。MyVault 约每两秒检查工作副本是否变化，核验后写回密文。等待同步成功，必要时点「同步」。
-4. 保存并关闭 WPS 中的这份文档，回 MyVault 点「结束编辑」，完成最后校验和工作副本清理。
+Compatible modern Office files are limited to 64 MiB and 256 MiB unpacked. Already password-protected or incompatible originals can still be encrypted as generic files. Export the original if working-copy validation fails. WPS can change Office Agile encryption to Standard on save. Password, structure and ZIP checks cannot provide equivalent tamper detection. Keep macros disabled. A detected VBA project change stops XLSM write-back.
 
-**遇到冲突或异常退出**，先保留工作副本。关闭 WPS 中的对应文档，必要时点「保留副本并停止同步」。重新选择原始 `.mv`，点「恢复副本」另存为新密文，再比较两个版本。请勿手动清空 `~/Library/Application Support/MyVaultLocal/Sessions`。
+**CSV** opens as an encrypted XLSX workbook. Edit text in existing cells. Use the text editor to clear fields or change rows and columns. Formulas, non-text values, extra sheets and structural edits may prevent write-back. Formatting is not saved. Check column boundaries before editing. The importer recognizes commas and can infer tabs or semicolons. It accepts UTF-8, UTF-16 with BOM and round-trippable GB18030, up to 8 MiB, 100,000 fields and 32,767 UTF-16 units per cell.
 
-本版 WPS 路径需要 `/Applications/wpsoffice.app` 和兼容的 `/usr/bin/python3` 3.9。兼容的现代 Office 原件应不超过 64 MiB，解压后不超过 256 MiB。原本已经设置打开密码、超限或不兼容的文件仍可用通用加密保护。若 WPS 工作副本校验未通过，请使用「导出」取回原件。
+**If sync fails**, keep the working copy. Close the document, choose **保留副本并停止同步**, reselect the original `.mv` and choose **恢复副本**. Compare the recovered version with the last successful save. For CSV, recovery produces a separate `.xlsx.mv`. Do not clear `~/Library/Application Support/MyVaultLocal/Sessions` by hand.
 
-工作副本初始采用 Office Agile 加密。WPS 保存后可能改用 Standard，正文缺少同等的认证保护。MyVault 会检查密码、文档结构和 ZIP 校验码，仍无法排除恶意篡改。请在可信环境中使用。
+### DOC, XLS and PPT
 
-### CSV 在 WPS 中能编辑到什么程度
+Choose **用 WPS 打开（临时明文）** only if you accept that other processes may read the temporary file. Each session requires **临时放行**. Recognized legacy Office files up to 64 MiB are supported.
 
-例如 `客户.csv.mv` 在 WPS 中显示为 `MyVault-….xlsx`。这个加密工作簿由 MyVault 在内存中转换生成，WPS 不直接操作源 CSV。保存时 MyVault 取出文本值，按原来的编码、引号规则和分隔符回写到 `.csv.mv`。源 CSV 中以等号开头的内容按文本显示。
-
-- 建议只修改已有单元格中的文字。原有编号、长数字、日期等按文本导入，CSV 不保存颜色、列宽、字体等样式。需要更改行列结构或清空字段时，优先点「文本编辑」。
-- CSV 的 WPS 路径限 8 MiB、10 万个字段、每格不超过 32767 个 UTF-16 单元。支持 UTF-8、有 BOM 的 UTF-16 和可往返编码的 GB18030。默认按逗号解析，也会根据首行尝试分号或制表符。如果分列与预期不符，请勿修改或保存。
-- 当出现公式、非文本值、原有内容被清空、表格外增加数据或多张工作表等情况，程序可能无法安全回写。**看见失败提示时，请勿删除工作副本。** 关闭 WPS 文档，点「保留副本并停止同步」，再选「恢复副本」。CSV 的恢复结果是独立的 `.xlsx.mv`，便于取回超出 CSV 表达能力的修改。原 CSV 密文保留上次成功回写的版本。
-- XLSM 只建议打开来源可信的文档。不要启用宏。若检测到 VBA 项目条目改变，自动回写会停止。此检查无法保证宏执行安全或所有功能兼容。
-
-### DOC、XLS 和 PPT 旧格式
-
-1. 打开对应密文，点击「用 WPS 打开（临时明文）」。每次均显示风险和文件名。取消时不会生成临时明文。
-2. 仅在接受同账户应用、AI、备份服务可能看到文件时点「临时放行」。MyVault 检查应用签名和旧格式结构后才生成副本。只支持可识别的 Office 复合文档，最大 64 MiB。
-3. 在 WPS 里保存并关闭。**此时还没有回写原密文。** 回到 MyVault 点「回写并结束」。若文件已变更，完成格式检查、加密和校验后才移除临时文件。若出错，请保留副本并先核对「定位明文」的位置。点「放弃修改」会移除副本并丢弃改动。
-4. 不希望产生磁盘明文时，请取消。在可信环境中把源文件另存成兼容的现代 Office 格式，再加密现代版本。MyVault 不会自动转换旧版格式。
+Save and close the document in WPS, then choose **回写并结束** in MyVault. Saving in WPS alone leaves the encrypted original unchanged. If validation fails, use **定位明文** and preserve your work. **放弃修改** discards pending edits.
 
 <a id="share"></a>
-## 使用其他应用或分享文件
+## Share or use another app
 
-- **临时放行。** 对支持的文件选择「临时放行…」，按可用性选择 Typora、文本编辑、预览、IINA 或 QuickTime Player。磁盘上会出现明文，其他有权限的进程也能读取。先在外部应用保存并关闭文件，再回 MyVault 点「回写并结束」。选「放弃修改」会丢弃本次未回写的更改。
-- **独立加密分享。** 通用文件点「导出 → 新密码」，生成 `.myvault` 文件夹，包含独立的 `.mv` 和独立备份。接收方使用新版工具只需这份 `.mv` 和导出密码。建议通过不同渠道传递。不要发送自己仓库的 `.mvkey`。沿用主密码的选项适合自己保管。
-- **分享给没有 MyVault 的 Office 用户。** 使用专用 Office 封装的 DOCX 或 XLSX 点「导出 → 独立密码」，生成带打开密码的 DOCX 或 XLSX。接收方用兼容的 Office 应用打开。
-- **导出明文。** 选择「导出 → 导出明文…」。生成的文件可以被常规应用、同步程序或 AI 读取。原密文保留。
+- **Send an encrypted file.** For a generic file, choose 导出 → 新密码. The `.myvault` folder contains an independent `.mv` and key backup. A recipient with the current tool needs the exported `.mv` and export password. Send the password separately. Keep your own vault backup and master password private.
+- **Send an Office document.** For DOCX or XLSX using the dedicated Office format, 导出 → 独立密码 creates an Office document protected by an opening password.
+- **Export plaintext.** 导出 → 导出明文… leaves the original encrypted file intact. Anyone with access to the output can read it.
+- **Edit externally.** 临时放行… may offer Typora, TextEdit, Preview, IINA or QuickTime Player. It creates readable plaintext. Save, close and choose 回写并结束. After a crash, inspect `~/Library/Application Support/MyVaultLocal/TemporaryPlaintext` before cleanup.
 
 <a id="recover"></a>
-## 换电脑或丢失密钥后如何恢复
+## Recover a file or restore the vault
 
-**先看你手里还剩什么。** `.mv` 是加密后的文件内容，`.mvkey` 是受密码保护的仓库密钥备份，里面没有文档。仅凭密码恢复文件不会重建原仓库。
+![MYV3 and the file’s password recover plaintext. A matching key backup and password restore the vault keys](docs/images/restore-en.svg)
 
-| 现有条件 | 可以做什么 |
+| What you still have | Next step |
 |---|---|
-| 新版 MYV3 密文和对应密码 | 在兼容 Mac 上恢复明文，无需原设备、本机配置或备份 |
-| 本机配置丢失，有密文、原仓库备份及其密码 | 恢复原仓库，再打开该仓库的新版或旧版文件 |
-| 只丢了备份，本机仓库可用且记得主密码 | 在设置中「重新备份」，不必改密码 |
-| 忘记主密码，事先保存了应急备份和应急码 | 用这两项恢复仓库，再设置新主密码、保存新备份并更新密文 |
-| 忘记密码，原机 Touch ID 仍能解锁 | 优先在可信目录导出重要文件并验证。修改密码或重新备份仍需验证主密码 |
-| 旧版 MYV1 / MYV2 只剩密文和密码 | 无法仅凭密码恢复。请寻找原机仓库配置或对应密钥备份 |
-| 只剩密文，没有可用密码、仓库或其他恢复凭据 | 无法恢复。没有在线找回密码功能 |
-| 只有密钥备份，文件已丢失 | 请从其他备份找回密文。密钥备份不包含文件正文 |
+| MYV3 and its password | Recover files offline without the original Mac, configuration or key backup. |
+| MYV1 or MYV2 | Use the original vault or its matching backup and password. A password alone is insufficient. |
+| Working vault and password, lost backup | Choose 重新备份. |
+| Emergency backup and its code | Restore the vault, change the password, verify a new backup and update the files. |
+| Working Touch ID only | Export important files to a trusted location and verify them now. A new backup or password change requires the current password. |
+| Only a key backup | Locate the encrypted documents. No document content is stored in the backup. |
+| Only ciphertext, no usable credentials | There is no online password reset. |
 
-### 仅凭密码取回文件
+**Recover documents.** On the first launch or locked screen choose **仅凭密码恢复文件…**. Select one file, several files or a folder. Keep original extensions such as `.xlsx.mv`. Use the password last applied to each file, grouping files by password. Independent exports use their export password. Save the plaintext separately. You can create a fresh vault and encrypt it again. Reusing a password will not recreate the original vault key.
 
-1. 在另一台兼容的 Mac 上取得应用或独立工具和完整的 `.mv`。保留原扩展名，例如 `账单.xlsx.mv`。有工具和文件后可以离线操作。
-2. 在首次启动页或锁定页点「仅凭密码恢复文件…」，无需先创建仓库。可以选择单个文件、多个文件或整个文件夹。
-3. 输入**加密时或上次成功更新这份文件恢复信息时的密码**。独立分享文件使用导出时的密码。同一批次输入一个密码，不同密码的文件分批处理。
-4. 单个文件另存为新文件，多份文件选择明文输出位置。请选未同步的位置。检查未完成项目，并用原应用核对恢复结果。
-5. 若没有原仓库备份，今后仍想继续加密，可建立新仓库，再加密已经恢复的文件。即使用相同主密码建立新仓库，也会生成新的仓库密钥。
-
-### 继续使用原来的仓库
-
-在首次启动页选择「从备份恢复」，或在设置中点「从 .mvkey 恢复仓库」，选择对应的备份，输入该备份的密码。应急备份配合应急码使用。**此操作会替换当前本机仓库配置。** 如果这台 Mac 已有其他仓库，先备份并验证原配置。只想取回一份文件时，可用下面的独立工具，避免替换本机配置。
+**Restore keys.** Choose **从备份恢复** or **从 .mvkey 恢复仓库** with the backup and its password. This replaces the local vault configuration. Back up and verify any current vault first. To retrieve just one document without changing local settings, use the CLI.
 
 <a id="cli"></a>
-### 不安装应用，使用独立工具
+### Offline recovery without installing MyVault
 
-从下载包取出 `mv-recover`。在终端切换到工具所在目录，把示例路径换成实际路径。输出目录须已存在，输出文件名须未被占用，并保留原文件扩展名。密码在终端提示时输入，输入时不显示字符。不要把密码写进命令行、脚本或聊天记录。
+Run the bundled Apple silicon Mac tool in Terminal. Use an existing destination folder and an unused filename with the original extension. Enter the password at the hidden prompt. Each command recovers one plaintext file.
 
 ```sh
-# 只有新版密文和密码
-./mv-recover "/路径/账单.xlsx.mv" "/安全目录/取回的账单.xlsx"
+# MYV3
+./mv-recover "Journal.md.mv" "Restored.md"
 
-# 有匹配的密钥备份及其密码，适用于 MYV1、MYV2 和 MYV3
-./mv-recover "/离线备份/仓库.mvkey" "/路径/日记.md.mv" "/安全目录/取回的日记.md"
+# MYV1, MYV2 or MYV3 with the matching backup
+./mv-recover "Vault.mvkey" "Budget.xlsx.mv" "Restored.xlsx"
 
-# 已安装应用时，也可直接调用内置工具
-/Applications/MyVault.app/Contents/MacOS/mv-recover "/路径/照片.jpg.mv" "/安全目录/照片.jpg"
+# The installed app includes the same tool
+/Applications/MyVault.app/Contents/MacOS/mv-recover "Photo.jpg.mv" "Restored.jpg"
 ```
-
-工具一次处理一个文件，输出明文。恢复 DOCX / XLSX 的原始字节无需启动 WPS。当前提供 macOS arm64 版本，尚未提供 Windows、Linux、iOS 或 Android 工具。已在同一台 Mac 上用独立进程和空白目录验证，尚未在第二台实体 Mac 上实测。
 
 <a id="backup"></a>
-## 备份、改密和应急准备
+## Backups and password changes
 
-解锁后打开右上角齿轮。建议第一次加密重要文件前，做一次「验证已有备份」和一次「仅凭密码恢复文件」演练。
-
-| 设置 | 何时使用 | 操作结果 |
-|---|---|---|
-| 重新备份 | 备份弄丢、想在另一块硬盘多存一份 | 验证主密码，另存并读回验证一份新的 `.mvkey`，不改现有密码 |
-| 验证已有备份 | 换机、重装系统、迁移磁盘之前 | 输入备份对应的密码或应急码，核对能否恢复当前仓库，不替换配置 |
-| 创建应急备份 | 担心将来忘记主密码 | 验证当前密码，离线记下随机应急码，重新输入确认，再保存专用 `.mvkey` |
-| 修改主密码并重新备份 | 主动轮换密码 | 验证当前主密码，设置新密码，保存并验证新备份。随后更新文件的恢复密码，并重新启用 Touch ID |
-
-应急码只能与相应的应急备份搭配使用。两者请分开保管。使用应急码恢复仓库后，可将应急码作为这份备份的当前密码进行改密。请同时保存多份密文本身，避免损坏、误删或同步冲突造成唯一副本丢失。
+In settings, use **验证已有备份** before migrating. It checks the backup without replacing the vault. **创建应急备份** generates a separate backup that requires a random emergency code. Store the two separately. Keep multiple copies of the encrypted documents too.
 
 <a id="upgrade"></a>
-### 从旧版升级，或让所有选中的文件采用新密码
+### Upgrade old files or apply a new password
 
-**改仓库密码和更新文件恢复密码是两个步骤。** 例如三月份加密了一份合同，四月份修改了主密码。如果合同一直在离线硬盘上，四月份没有更新它，那么只拿着这份合同恢复时仍要用三月份的密码。
+Installing a new app or saving a legacy file does not upgrade its recovery format. Files created through 0.5.1 need explicit migration. A password change also leaves offline copies untouched.
 
-1. 保留原密文备份、旧密钥备份和对应密码。关闭正在编辑的文档，连接需要更新的磁盘。先用副本试一次。
-2. 解锁目标仓库，进设置点「升级密文或更新恢复密码」。改主密码后也可以直接按提示选择文件。
-3. 选择目标文件或文件夹，核对范围并确认。程序逐份校验并原位替换，已是最新的文件只验证。需要容纳当前处理文件临时副本的磁盘空间。升级后的文件无法用旧应用打开。
-4. 检查「查看未完成项目」。停止、跳过或失败的文件不会一起更新，重新选择即可重试。隐藏项、包、符号链接、未连接的硬盘和历史版本不会自动更新。
-5. 选一份更新过的文件，检查主窗口的恢复提示，再用新密码独立恢复一次。确认可用后再安排备份。
+1. Keep the old encrypted files, backup and password. Close open documents and connect relevant drives.
+2. To change the vault password, choose **修改主密码并重新备份**. Verify the new backup and re-enable Touch ID.
+3. Choose **升级密文或更新恢复密码**. Select files or folders. MyVault validates and replaces files in place. Allow space for a temporary copy. Older apps cannot read upgraded files.
+4. Check unfinished items and retry any failures. Test independent recovery with the new password before retiring backups. An untouched March copy still needs its March password after an April change.
 
-**旧备份仍有用，也仍需保密。** 修改主密码不会更换仓库根密钥。旧备份与对应旧密码仍能打开同一仓库的文件，包括后来新增的文件。如果这两项都已泄露，请在可信环境中迁移到使用全新密钥的独立仓库。改密不能追回已经流出的旧副本。
+**The vault root key stays the same.** An old backup and its old password can still unlock files in the same vault, including new files. If both leak, migrate to a fresh vault with new keys. Previously exposed copies remain exposed.
 
 <a id="privacy"></a>
-## AI 能看到什么
+## What can an AI assistant read?
 
-MyVault 只保护加密内容。文件名、原扩展名、目录结构和大致大小仍可见。如果文件名本身敏感，请在加密前使用中性名称。
+A normal file scan of a directory containing only encrypted copies reveals filenames, extensions, paths and approximate sizes. Unlocking does not expand the entire directory into plaintext. Use neutral filenames and provide redacted copies when an assistant needs readable text.
 
-- **只给 AI 密文目录。** 正常解锁不会把整个目录展开为明文。没有相应凭据的普通磁盘扫描只能读到密文及可见元数据。
-- **避免同时暴露原件。** 原件、主动导出的文件、临时明文、废纸篓、云端历史和外部应用生成的缓存都可能被有权限的工具读取。解锁时请勿让不可信的软件控制屏幕、键盘或应用。
-- **给 AI 一份可分享的副本。** 若需要 AI 整理某份笔记，先删去敏感段落并核对副本，再将副本放进允许读取的目录。MyVault 不负责过滤发送给 AI 的内容。
-- **区分磁盘加密和系统隔离。** MyVault 不拦截其他进程的系统调用，也无法保证阻止截屏、辅助功能操控、内存读取、剪贴板、交换空间或应用缓存泄露。它不会替你限制外部应用联网。
+MyVault cannot prevent access to originals, Trash, exports, temporary plaintext, external caches or sync history. It does not block screen capture, Accessibility control, clipboard access, memory inspection or network traffic.
 
-### 为什么没有密钥文件也能恢复
-
-每份新版密文都带有两份加密保护的文件密钥。平时用仓库密钥打开其中一份，丢失仓库后可以用对应密码解开另一份。密文不包含明文主密码或可直接使用的仓库根密钥。文件内容及恢复信息经过完整性校验。
-
-这也意味着拿到密文的人可以离线尝试密码。请使用足够长且不复用的密码。两种方式解决的是恢复凭据丢失，无法修复截断或损坏的密文。详细格式、分块读写和密钥管理见 [运行原理](运行原理.md)。
+MYV3 protects a file key in two ways, through the vault key and through the file’s recovery password. This enables offline recovery and also allows offline password guesses. Use a long unique passphrase. Recovery cannot repair corrupted ciphertext. See [format details (中文)](运行原理.md).
 
 <a id="faq"></a>
-## 常见问题
+## Common questions
 
-**所有文件都叫 .mv，怎么知道能否只用密码恢复？**<br>
-在原仓库解锁后选择文件，查看主窗口的恢复提示。旧版文件请先升级。普通打开或保存旧文件不会自动把它变成 MYV3。
+**How do I identify an old file?** Unlock its vault and select the file to see the recovery status. All generations use `.mv`.
 
-**密码一直正确，为什么这份打不开？**<br>
-确认文件下载完整，保留了原扩展名，使用的是上次更新这份文件时的密码。独立导出的文件可能用了新密码。若仍失败，保留现有副本，尝试相应备份或从其他位置取回完整密文。请勿用空文件或旧副本直接覆盖。
+**Why did recovery fail?** Check the complete download, original extension and last recovery password for that copy. Preserve all versions and try the matching backup.
 
-**为什么访达右键没有解密，或者双击打开了旧版？**<br>
-右键服务用于加密。解密请从应用内操作。若右键入口未出现，先启动「应用程序」里的新版，再检查访达的「服务」菜单。双击关联错误时用「打开方式」明确选择新版。
+**Where is the Finder action?** Launch the installed app once and check Services. For decryption, open the app directly.
 
-**突然退出后出现「发现上次遗留的临时明文」怎么办？**<br>
-点「在访达检查」，核对 `~/Library/Application Support/MyVaultLocal/TemporaryPlaintext`。先保全未同步的编辑，再单独加密或清理。不要把它和 WPS 的 `Sessions` 工作目录混淆。
-
-**可以直接在 Obsidian 中使用吗？**<br>
-MyVault 是独立 Mac 应用，保护整个文件。Obsidian 不能直接把 `.md.mv` 当普通 Markdown 编辑。需要在笔记中只加密部分段落时，可另看 [MyCrypt](https://github.com/zhiyzheng/MyCrypt)。两者的密文格式不同。
+**Can Obsidian read encrypted Markdown?** MyVault protects whole files. For selected passages in a note, see [MyCrypt](https://github.com/zhiyzheng/MyCrypt). The formats are different.
 
 <a id="build"></a>
-## 构建、验证和版本记录
+## Build and keep one installed copy
 
-源码包含 Swift 应用、独立恢复工具、Office 转换脚本、依赖和合成样本。使用兼容的 macOS SDK、Swift 编译器和 Apple 命令行开发工具，在仓库根目录运行。Office 路径的 Python 依赖及第三方许可见 [Vendor](Vendor/)。
+Use the macOS SDK, Swift and Apple command-line tools from the repository root. Office dependencies and licenses are in [Vendor](https://github.com/zhiyzheng/MyVault/tree/main/Vendor).
 
 ```sh
-bash build.sh          # 生成 MyVault.app 和 mv-recover
-bash recovery-test.sh  # 删除合成仓库配置和备份后，独立进程恢复
-bash office-test.sh    # CSV 转换、工作副本、旧版 Office 路径及回写保护
-bash test.sh           # Office 编辑、异常保存和旧格式
-bash batch-test.sh     # 批量、冲突、取消和大文件
-bash stream-test.sh    # 分块读取、图片和影音解码
-bash external-test.sh  # 临时明文处理、PDF 保存、应用签名
+bash build.sh
+bash recovery-test.sh
+bash office-test.sh
+bash test.sh
+bash batch-test.sh
+bash stream-test.sh
+bash external-test.sh
+bash install.sh --self-test
+bash package.sh
+# Optional local update after quitting MyVault
+bash install.sh
+bash check-apps.sh
 ```
 
-**0.7.0 的恢复回归测试**覆盖 DOCX、XLSX、Markdown、文本、图片、音频、视频、PDF、二进制、空文件及无后缀文件。移除测试备份和配置后，17 个样本均通过独立命令行恢复，输出与原件逐字节一致。另用隔离的图形测试应用验证了单文件恢复。真实指纹、系统锁屏和第二台实体 Mac 不在本轮实测范围内。
+Build and package scripts assemble temporary bundles under `build/.myvault.noindex/` and clean them up on exit. The release ZIP and checksum go to `Release/candidate/`. Installation archives the previous app under `build/.myvault.noindex/backups/` and swaps in the new bundle at `/Applications/MyVault.app`. The backup excludes user data. Manually extracted copies elsewhere can still appear in search. See [release rules](AGENTS.md).
 
-[更新记录](CHANGELOG.md) · [验收范围与限制](验收报告.md) · [测试输出](TESTS.txt) · [独立恢复测试代码](Tests/Recovery/disaster.py)
+The 0.7.0 recovery suite restored 17 synthetic samples byte for byte with the vault configuration and backup removed. This tested a separate process on one Mac. Physical Touch ID, real screen locking and a second physical Mac were outside that test.
 
-仓库中 `Tests/Fixtures/sample.mvkey` 与 `sample.docx.mv` 是配套的合成兼容性样本。不要把个人密文、密钥、应急码、配置或真实文件提交到本项目。
+[Validation report (中文)](验收报告.md) · [Test output](TESTS.txt) · [Recovery test](https://github.com/zhiyzheng/MyVault/blob/main/Tests/Recovery/disaster.py)

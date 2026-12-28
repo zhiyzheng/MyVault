@@ -6,7 +6,7 @@ signal(SIGPIPE,SIG_IGN)
 let d=URL(fileURLWithPath:CommandLine.arguments[1])
 func path(_ s:String)->URL { d.appendingPathComponent(s) }
 func fixture(_ name:String)->URL {URL(fileURLWithPath:"Tests/Fixtures/"+name)}
-Office.script=URL(fileURLWithPath:"MyVault.app/Contents/Resources/office.py")
+Office.script=URL(fileURLWithPath:"build/.myvault.noindex/Resources/office.py")
 let p="示例-MV-test-360!_Only",p2="test-replacement-2026!"
 func reject(_ s:String,_ action:()throws->Void) {
     do {try action();fatalError("accepted "+s)}

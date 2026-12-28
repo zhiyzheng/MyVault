@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" font-family="Arial, PingFang SC, sans-serif"><rect width="960" height="224" rx="18" fill="#0c2032"/>
+<text x="24" y="62" fill="#65e2c3" font-size="18" font-weight="600">A</text>
+<text x="54" y="62" fill="#65e2c3" font-size="20" font-weight="600">加密工作副本</text>
+<path d="M244 55h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<path d="M615 55h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<text x="292" y="50" fill="#f6fbff" font-size="20" font-weight="600">DOCX · XLSX · PPTX · XLSM</text>
+<text x="292" y="79" fill="#c4dbe7" font-size="17" font-weight="400">CSV 先转为加密的 XLSX</text>
+<text x="669" y="50" fill="#f6fbff" font-size="20" font-weight="600">保存后等待自动回写</text>
+<text x="669" y="79" fill="#c4dbe7" font-size="17" font-weight="400">关闭文档 → 结束编辑</text>
+<path d="M24 110H936" stroke="#345265"/>
+<text x="24" y="170" fill="#ffc683" font-size="18" font-weight="600">B</text>
+<text x="54" y="170" fill="#ffc683" font-size="20" font-weight="600">临时明文</text>
+<path d="M244 163h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<path d="M615 163h26m-8 -8l8 8 -8 8" stroke="#84abbc" stroke-width="2.5" fill="none"/>
+<text x="292" y="158" fill="#f6fbff" font-size="20" font-weight="600">DOC · XLS · PPT</text>
+<text x="292" y="187" fill="#c4dbe7" font-size="17" font-weight="400">每次都需要确认风险</text>
+<text x="669" y="158" fill="#f6fbff" font-size="20" font-weight="600">先保存并关闭文档</text>
+<text x="669" y="187" fill="#c4dbe7" font-size="17" font-weight="400">手动点「回写并结束」</text>
+</svg>

@@ -5,7 +5,7 @@ signal(SIGPIPE,SIG_IGN)
 let support=URL(fileURLWithPath:CommandLine.arguments[1])
 func path(_ n:String)->URL {support.appendingPathComponent(n)}
 func fixture(_ n:String)->URL {URL(fileURLWithPath:"Tests/Office/"+n)}
-Office.script=URL(fileURLWithPath:"MyVault.app/Contents/Resources/office.py")
+Office.script=URL(fileURLWithPath:"build/.myvault.noindex/Resources/office.py")
 func reject(_ fn:()throws->Void) { do {try fn();fatalError("expected refusal")} catch {} }
 func run()throws {
     let pw="Testing-Office-"+UUID().uuidString
